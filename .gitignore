@@ -1,0 +1,9 @@
+node_modules/
+coverage/
+.wrangler/
+dist/
+.env
+.env.*
+*.local
+secrets.json
+*.pem
