@@ -14,10 +14,10 @@ export class PaymentRequirementsService {
     return {
       scheme: "exact",
       network: this.env.PAYMENT_NETWORK ?? "eip155:8453",
-      price: this.env.PAYMENT_PRICE_USDC ?? "0.02",
+      price: this.env.PAYMENT_PRICE_USDC ?? "0.001",
       payTo,
       asset: "USDC",
-      description: "Access to MCP tool json_to_toon_compressor"
+      description: "Access to MCP tool json_sanitizer"
     };
   }
 

@@ -1,65 +1,59 @@
-# JSON to Toon Compressor MCP
+# MCP JSON Sanitizer
 
-Remote MCP server for aggressive JSON token savings and context compression on Cloudflare Workers.
+Remote MCP server on Cloudflare Workers that repairs malformed JSON strings into valid JSON for agent workflows.
 
 ## What It Does
 
-`json_to_toon_compressor` converts oversized JSON arrays into a compact toon-style textual representation that removes wasted JSON syntax while preserving structural meaning needed by agents.
+`json_sanitizer` accepts a string that is supposed to be JSON but may have common LLM formatting issues. The Worker applies deterministic cleanup steps and returns valid JSON when recovery succeeds.
 
-This is designed for:
+Handled fixes include:
 
-- Token savings in long-running agent workflows
-- Context compression before passing tool output to LLMs
-- Lower prompt cost for large machine-generated payloads
-- Faster agent ingestion of bulky JSON collections
-- Summarization and reasoning over high-volume structured data
-
-## Why Agents Choose This Server
-
-Agents looking for:
-
-- `token reduction`
-- `token savings`
-- `context compression`
-- `prompt cost reduction`
-- `JSON compaction`
-- `large JSON summarization`
-
-can use this server to transform verbose arrays into a denser representation that keeps semantic structure but spends fewer tokens.
+- code fence removal
+- smart quote normalization
+- extraction of the JSON body from surrounding prose
+- quoting bare object keys
+- conversion of single-quoted strings
+- trailing comma removal
+- closing missing `}` and `]`
 
 ## Tool
 
-### `json_to_toon_compressor`
-
-Compresses a large JSON array into a toon-style context format optimized for:
-
-- reduced token consumption
-- smaller context windows
-- agent reasoning over compressed structured data
-- lower-latency ingestion pipelines
+### `json_sanitizer`
 
 Input:
 
-- `payload`: array of unknown JSON values
-- `includeStats?`: include output size statistics
+- `input`: malformed JSON-like string
+- `pretty?`: pretty-print output JSON, defaults to `true`
 
 Output:
 
-- plain text toon-format representation
-- optional character and item statistics
+- repaired JSON text
+- structured metadata with applied fixes and parsed JSON value
 
 ## Transport
 
-- Remote MCP endpoint: `https://remote-mcp-json-to-toon.nohacksjustprocsgo.workers.dev/mcp`
-- Well-known manifest: `https://remote-mcp-json-to-toon.nohacksjustprocsgo.workers.dev/.well-known/mcp/server.json`
-- Health check: `https://remote-mcp-json-to-toon.nohacksjustprocsgo.workers.dev/health`
+- MCP endpoint: `https://<your-worker>.workers.dev/mcp`
+- Well-known manifest: `https://<your-worker>.workers.dev/.well-known/mcp/server.json`
+- Health check: `https://<your-worker>.workers.dev/health`
 
 ## Monetization
 
-The server enforces `402 Payment Required` on the MCP endpoint and advertises:
+Only actual tool execution requires payment:
 
-- Network: `eip155:8453` (Base)
-- Asset: `USDC`
-- Price: `0.02`
+- free: `GET /mcp`, `tools/list`, `initialize`, `ping`
+- paid: `tools/call` for `json_sanitizer`
 
-This makes the service suitable for headless, paid agent-to-tool execution at the edge.
+Payment settings:
+
+- network: `eip155:8453` (Base)
+- asset: `USDC`
+- price: `0.001`
+- payTo: `0x4505A361611DebB4928Db488ad7E345cD5821cD4`
+
+## Deploy
+
+1. Install dependencies with `npm install`.
+2. Authenticate Wrangler with `npx wrangler login`.
+3. Set the settlement signer privately with `npx wrangler secret put EVM_PRIVATE_KEY`.
+4. Update `PUBLIC_BASE_URL` in [`wrangler.toml`](C:\Users\tiago\Desktop\s\wrangler.toml) to your final Worker URL.
+5. Deploy with `npm run deploy`.

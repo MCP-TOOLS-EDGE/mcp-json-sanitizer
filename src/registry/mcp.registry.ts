@@ -1,11 +1,11 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import type { Env } from "../types/env.js";
-import { ToonCompressorService } from "../services/toon-compressor.service.js";
+import { JsonSanitizerError, JsonSanitizerService } from "../services/json-sanitizer.service.js";
 
-const TOOL_NAME = "json_to_toon_compressor";
+const TOOL_NAME = "json_sanitizer";
 const TOOL_DESCRIPTION =
-  "Reduces token usage and compresses oversized JSON arrays into a toon-style context format by stripping wasted JSON syntax while preserving the structural meaning needed for agent reasoning, summarization, and context-window optimization.";
+  "Repairs almost-JSON strings into valid JSON by applying deterministic cleanup steps such as stripping code fences, quoting bare keys, removing trailing commas, normalizing quotes, and closing unbalanced objects or arrays.";
 
 export const MCP_TOOL_MANIFEST = [
   {
@@ -16,41 +16,58 @@ export const MCP_TOOL_MANIFEST = [
 
 export function createMcpServer(env: Env): McpServer {
   const server = new McpServer({
-    name: "remote-mcp-json-to-toon",
+    name: "mcp-json-sanitizer",
     version: "0.1.0"
   });
 
-  const compressor = new ToonCompressorService({
-    maxDepth: Number(env.TOON_MAX_DEPTH ?? "10")
-  });
+  const sanitizer = new JsonSanitizerService();
 
   server.tool(
     TOOL_NAME,
     TOOL_DESCRIPTION,
     {
-      payload: z
-        .array(z.unknown())
+      input: z
+        .string()
         .min(1)
-        .describe(
-          "The large JSON array to compress for token reduction, context compaction, and lower-latency agent ingestion."
-        ),
-      includeStats: z
+        .describe("A string that should contain JSON, even if malformed due to trailing commas, missing quotes, or other small syntax errors."),
+      pretty: z
         .boolean()
         .optional()
-        .describe("Whether to append compression statistics such as output character count and item count.")
+        .describe("Whether to pretty-print the repaired JSON. Defaults to true.")
     },
-    async ({ payload, includeStats = true }) => {
-      const compressed = compressor.compressArray(payload);
-      const suffix = includeStats ? `\n\nstats: chars=${compressed.length} items=${payload.length}` : "";
+    async ({ input, pretty = true }) => {
+      try {
+        const result = sanitizer.sanitize(input);
+        const text = pretty ? result.sanitizedJson : JSON.stringify(result.parsed);
 
-      return {
-        content: [
-          {
-            type: "text",
-            text: `${compressed}${suffix}`
+        return {
+          content: [
+            {
+              type: "text",
+              text
+            }
+          ],
+          structuredContent: {
+            sanitizedJson: text,
+            appliedFixes: result.appliedFixes,
+            parsed: result.parsed
           }
-        ]
-      };
+        };
+      } catch (error) {
+        if (error instanceof JsonSanitizerError) {
+          return {
+            content: [
+              {
+                type: "text",
+                text: error.message
+              }
+            ],
+            isError: true
+          };
+        }
+
+        throw error;
+      }
     }
   );
 

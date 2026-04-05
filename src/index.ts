@@ -27,7 +27,7 @@ export default {
     }
 
     if (request.method === "GET" && url.pathname === "/.well-known/mcp/server.json") {
-      return manifestController();
+      return manifestController(request, env);
     }
 
     if (url.pathname === (env.MCP_ROUTE ?? "/mcp")) {

@@ -19,7 +19,7 @@ export type WorkerHandler = (context: RequestContext) => Promise<Response>;
 const PAYMENT_SIGNATURE_HEADER = "PAYMENT-SIGNATURE";
 const PAYMENT_REQUIRED_HEADER = "PAYMENT-REQUIRED";
 const PAYMENT_RESPONSE_HEADER = "PAYMENT-RESPONSE";
-const MCP_TOOL_NAME = "json_to_toon_compressor";
+const MCP_TOOL_NAME = "json_sanitizer";
 
 interface JsonRpcRequestShape {
   method?: string;

@@ -8,5 +8,5 @@ export interface Env {
   SETTLEMENT_PATH?: string;
   SETTLEMENT_STATUS_PATH?: string;
   EVM_PRIVATE_KEY?: string;
-  TOON_MAX_DEPTH?: string;
+  PUBLIC_BASE_URL?: string;
 }

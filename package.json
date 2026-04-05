@@ -1,9 +1,9 @@
 {
-  "name": "remote-mcp-json-to-toon-worker",
+  "name": "mcp-json-sanitizer-worker",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Cloudflare Worker MCP server with x402-aware HTTP 402 validation and toon-style JSON compression.",
+  "description": "Cloudflare Worker MCP server with x402-aware HTTP 402 validation and deterministic malformed-JSON repair.",
   "scripts": {
     "build": "tsc --noEmit",
     "typecheck": "tsc --noEmit",

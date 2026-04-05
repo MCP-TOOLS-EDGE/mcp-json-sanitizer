@@ -1,16 +1,16 @@
 {
-  "name": "remote-mcp-json-to-toon-worker",
-  "title": "JSON to Toon Compressor",
+  "name": "mcp-json-sanitizer-worker",
+  "title": "JSON Sanitizer",
   "version": "0.1.0",
-  "description": "Remote MCP server for token reduction and context compression. It compresses oversized JSON arrays into a toon-style textual format for faster agent ingestion and more efficient context windows.",
+  "description": "Remote MCP server for repairing malformed JSON strings into valid JSON using deterministic cleanup rules tailored for LLM-generated output.",
   "transport": {
     "type": "http",
-    "url": "https://remote-mcp-json-to-toon.nohacksjustprocsgo.workers.dev/mcp"
+    "url": "https://mcp-json-sanitizer.<your-subdomain>.workers.dev/mcp"
   },
   "tools": [
     {
-      "name": "json_to_toon_compressor",
-      "description": "Reduces token usage by compressing oversized JSON arrays into a compact toon-style context format that preserves structural meaning for agent reasoning, summarization, and context-window optimization."
+      "name": "json_sanitizer",
+      "description": "Attempts to repair malformed JSON strings by stripping code fences, quoting bare keys, removing trailing commas, normalizing quotes, and closing missing objects or arrays."
     }
   ]
 }

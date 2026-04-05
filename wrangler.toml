@@ -1,4 +1,4 @@
-name = "remote-mcp-json-to-toon"
+name = "mcp-json-sanitizer"
 main = "src/index.ts"
 compatibility_date = "2026-04-04"
 compatibility_flags = ["nodejs_compat"]
@@ -12,10 +12,10 @@ enabled = true
 [vars]
 MCP_ROUTE = "/mcp"
 REQUIRE_PAYMENT = "true"
-PAYMENT_PRICE_USDC = "0.005"
+PAYMENT_PRICE_USDC = "0.001"
 PAYMENT_NETWORK = "eip155:8453"
 PAYMENT_PAYTO = "0x4505A361611DebB4928Db488ad7E345cD5821cD4"
 SETTLEMENT_API_BASE_URL = "https://settlement.example.com"
 SETTLEMENT_PATH = "/settlements"
 SETTLEMENT_STATUS_PATH = "/settlements/status"
-TOON_MAX_DEPTH = "10"
+PUBLIC_BASE_URL = "https://mcp-json-sanitizer.nohacksjustprocsgo.workers.dev"

@@ -15,7 +15,7 @@ describe("withPayment402", () => {
   const env: Env = {
     REQUIRE_PAYMENT: "true",
     PAYMENT_PAYTO: "0x4505A361611DebB4928Db488ad7E345cD5821cD4",
-    PAYMENT_PRICE_USDC: "0.005"
+    PAYMENT_PRICE_USDC: "0.001"
   };
 
   it("returns 402 when the payment signature is missing", async () => {
@@ -36,9 +36,9 @@ describe("withPayment402", () => {
           id: 1,
           method: "callTool",
           params: {
-            name: "json_to_toon_compressor",
+            name: "json_sanitizer",
             arguments: {
-              payload: [{ ok: true }]
+              input: "{\"ok\":true}"
             }
           }
         })
@@ -110,16 +110,15 @@ describe("withPayment402", () => {
         headers: {
           "PAYMENT-SIGNATURE": "signed-payload",
           "content-type": "application/json"
-        }
-        ,
+        },
         body: JSON.stringify({
           jsonrpc: "2.0",
           id: 1,
           method: "callTool",
           params: {
-            name: "json_to_toon_compressor",
+            name: "json_sanitizer",
             arguments: {
-              payload: [{ ok: true }]
+              input: "{\"ok\":true}"
             }
           }
         })
